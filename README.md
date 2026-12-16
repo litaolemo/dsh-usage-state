@@ -69,6 +69,7 @@ DSH0.1使用历史版本0.3.2；该版本不适配0.2。0.4.0有RPC挂载缺陷�
 | z.ai / 智谱GLM | — | 5h / 7d已用% | ZAI_API_KEY等 |
 | Kimi / Moonshot | 国内 CNY／国际 USD 余额 | Kimi Code订阅窗口（支持 API Key 或 OAuth 登录） | MOONSHOT_API_KEY / MOONSHOTAI_API_KEY / KIMI_CODING_API_KEY / KIMI_API_KEY |
 | MiniMax | `sk-api-` 按量密钥钱包余额（CNY/USD） | M Plan / Token Plan 5h / 7d已用%（无限制窗口不显示） | MINIMAX_CN_API_KEY / MINIMAX_API_KEY |
+| RouterHub | USD 钱包余额（`/v1/balance`） | — | ROUTERHUB_API_KEY |
 | OpenCode Zen Go | — | 5h / 7d / 30d已用% | OPENCODE_GO_API_KEY / OPENCODE_API_KEY |
 | Sub2API | 余额或key配额 | 按实例响应，如5h / 1d / 7d / 30d | SUB2API_API_KEY及实例地址 |
 
@@ -85,6 +86,8 @@ DSH0.1使用历史版本0.3.2；该版本不适配0.2。0.4.0有RPC挂载缺陷�
 Kimi Code 的 `kimi-code`、`kimi-coding`、`kimi-for-coding` provider，以及声明 `api.kimi.com` / `api.kimi.ai` 的自定义 provider，会自动读取套餐用量。支持 5h、7d、月总额度及编程月用量，仅展示账户实际返回的窗口；DSH 0.3 的 Kimi Code OAuth 登录记录也可直接复用。Moonshot 国内（`api.moonshot.cn`）与国际（`api.moonshot.ai`）API 分别显示 CNY 与 USD 余额。
 
 MiniMax 的 `minimax` / `minimax-cn` provider 沿用官方 CLI 的密钥分流：`sk-api-` 按量密钥读取钱包余额（国内 CNY、国际 USD，保留零与欠费），其他密钥读取 M Plan / Token Plan 的 5h／7d 套餐窗口；无限制窗口（如 Scale 无 5h 上限）不显示。DSH 0.3 设置页只保存 `apiKeyEnv` 而未写 `baseURL` 时，插件会按 pi-ai 内建路由目录自动选择对应区域端点。
+
+RouterHub（`routerhub` 或 `routerhub.si`）自动读取 `/v1/balance` 的 USD 钱包余额。其他未识别的自定义 OpenAI 兼容网关不会被盲目当作 Sub2API 探测 `/v1/usage`，而是显示未配置；如实例确实是 Sub2API，请在供应商“高级 → 数据源”中手动选择 `Sub2API`。
 
 百分比表示**已用**。z.ai的key分国内/国际区域；默认国内地址，失败可尝试镜像。当前缓存按数据源与模式合并，不能将不同密钥/实例视为已支持独立多账户。厂商端点、字段和扩展步骤见 [适配器指南](https://github.com/takboo/dsh-usage-state/blob/main/docs/adapters.md)。
 

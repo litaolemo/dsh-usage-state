@@ -69,6 +69,7 @@ Version 0.4.15 introduces the plugin-row settings entry and draft workflow below
 | z.ai / Zhipu GLM | — | 5h / 7d used % | ZAI_API_KEY and related refs |
 | Kimi / Moonshot | China CNY / Global USD balance | Kimi Code subscription windows (API Key or OAuth sign-in) | MOONSHOT_API_KEY / MOONSHOTAI_API_KEY / KIMI_CODING_API_KEY / KIMI_API_KEY |
 | MiniMax | `sk-api-` pay-as-you-go wallet balance (CNY/USD) | M Plan / Token Plan 5h / 7d used % (unlimited windows hidden) | MINIMAX_CN_API_KEY / MINIMAX_API_KEY |
+| RouterHub | USD wallet balance (`/v1/balance`) | — | ROUTERHUB_API_KEY |
 | OpenCode Zen Go | — | 5h / 7d / 30d used % | OPENCODE_GO_API_KEY / OPENCODE_API_KEY |
 | Sub2API | Balance or key allowance | Depends on the instance, e.g. 5h / 1d / 7d / 30d | SUB2API_API_KEY and instance URL |
 
@@ -85,6 +86,8 @@ Official-source detection uses the exact parsed hostname `api.openai.com`, not m
 Kimi Code routes `kimi-code`, `kimi-coding`, and `kimi-for-coding`, plus custom providers declaring `api.kimi.com` / `api.kimi.ai`, automatically read subscription usage. The plugin displays only returned windows: 5h, 7d, monthly total, and monthly code usage, and can reuse DSH 0.3's stored Kimi Code OAuth sign-in. Moonshot China (`api.moonshot.cn`) and Global (`api.moonshot.ai`) report CNY and USD balances respectively.
 
 MiniMax routes `minimax` and `minimax-cn` follow the official CLI's key split: `sk-api-` pay-as-you-go keys read wallet balance (CNY in China, USD globally, preserving zero and debt), while other keys read M Plan / Token Plan 5h and 7d windows; unlimited windows (such as Scale's missing 5h cap) stay hidden. When DSH 0.3 saves only `apiKeyEnv` without `baseURL`, the plugin resolves the region from pi-ai's built-in route catalog.
+
+RouterHub (`routerhub` or `routerhub.si`) automatically reads its USD wallet balance from `/v1/balance`. Unrecognized custom OpenAI-compatible gateways are no longer blindly probed as Sub2API at `/v1/usage`; they stay unconfigured until you explicitly pick `Sub2API` under the provider's Advanced → Source settings.
 
 Percentages mean **used**. z.ai keys belong to their China/global region; China is the default endpoint and failures may try the mirror. The current cache merges by source and mode, so separate keys/instances must not be treated as supported independent accounts. Endpoints, field semantics and extension steps are in the [adapter guide (Chinese)](https://github.com/takboo/dsh-usage-state/blob/main/docs/adapters.md).
 
