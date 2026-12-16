@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createElement as h } from 'react'
-import { act, create, type ReactTestRenderer, type ReactTestInstance } from 'react-test-renderer'
+import { act, createElement as h } from 'react'
+import { create, type ReactTestRenderer, type ReactTestInstance } from 'react-test-renderer'
 
 import { SettingsSection } from '../../src/client/SettingsSection.tsx'
 import { UsageStateClientStore } from '../../src/client/store.ts'

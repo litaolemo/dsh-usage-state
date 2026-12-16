@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createElement as h } from 'react'
-import { act, create, type ReactTestRenderer } from 'react-test-renderer'
+import { act, createElement as h } from 'react'
+import { create, type ReactTestRenderer } from 'react-test-renderer'
 
 import { Button, Switch, Tooltip } from '../../src/client/controls.tsx'
 
@@ -21,7 +21,7 @@ function tooltipPage(context: { after(callback: () => void): unknown }, side: 't
   let renderer!: ReactTestRenderer
   act(() => {
     renderer = create(h(Tooltip, { label: 'Usage details', side, children: 'Reading' }), {
-      createNodeMock: element => element.props.role === 'tooltip'
+      createNodeMock: element => (element.props as { role?: string }).role === 'tooltip'
         ? { getBoundingClientRect: () => ({ width: 100, height: 40 }) }
         : { ownerDocument: document, getBoundingClientRect: () => rect },
     })

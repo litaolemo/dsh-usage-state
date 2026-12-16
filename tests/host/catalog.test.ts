@@ -20,7 +20,7 @@ test('toSourceCatalog turns adapters into plain JSON the browser can consume', (
   })
 
   assert.deepEqual(kimi?.credentialRefs, {
-    api: ['MOONSHOT_API_KEY', 'KIMI_API_KEY'],
+    api: ['MOONSHOT_API_KEY', 'MOONSHOTAI_API_KEY', 'MOONSHOTAI_CN_API_KEY', 'KIMI_API_KEY'],
     'coding-plan': ['KIMI_CODING_API_KEY', 'KIMI_API_KEY', 'MOONSHOT_API_KEY'],
   })
 

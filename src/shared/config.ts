@@ -267,6 +267,7 @@ const PROVIDER_HINTS: ReadonlyArray<{ sourceId: string; pattern: RegExp }> = [
   { sourceId: 'sub2api', pattern: /sub-?2-?api/ },
   { sourceId: 'zai', pattern: /(zai|zhipu|bigmodel|glm)/ },
   { sourceId: 'kimi', pattern: /(kimi|moonshot)/ },
+  { sourceId: 'minimax', pattern: /minimax/ },
   // Then OpenCode, and before deepseek: the Zen Go route that serves a DeepSeek model
   // is literally named `opencode-go-deepseek`, and a bare `/deepseek/` test placed any
   // earlier would claim it for the DeepSeek account.
@@ -278,6 +279,7 @@ const HOST_HINTS: ReadonlyArray<{ sourceId: string; pattern: RegExp }> = [
   { sourceId: 'deepseek', pattern: /(^|\.)api\.deepseek\.com$/ },
   { sourceId: 'zai', pattern: /(^|\.)(api\.z\.ai|open\.bigmodel\.cn|bigmodel\.cn)$/ },
   { sourceId: 'kimi', pattern: /(^|\.)(api\.kimi\.(com|ai)|api\.moonshot\.(cn|ai)|moonshot\.cn)$/ },
+  { sourceId: 'minimax', pattern: /(^|\.)(minimax\.(cn|io)|minimaxi\.com)$/ },
   { sourceId: 'opencode', pattern: /(^|\.)opencode\.ai$/ },
 ]
 
