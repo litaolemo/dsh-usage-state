@@ -536,7 +536,7 @@ test('getState reads the configured model and returns its balance', async () => 
 
   assert.deepEqual(urls, ['https://api.deepseek.com/user/balance'])
   assert.deepEqual(state.snapshots['deepseek:api']?.balances, [{ amount: 66.28, currency: 'CNY' }])
-  assert.equal(state.sources.length, 7)
+  assert.equal(state.sources.length, 8)
   assert.equal(state.sources.find(source => source.id === 'openai')?.unavailable?.reason, 'openai-public-api')
 })
 
@@ -1181,5 +1181,39 @@ test('an explicit owner apiKeyEnv that is unset does not fall back to the stored
     const report = await service.describeCredentials()
     assert.equal(report.credentials['kimi:coding-plan']?.configured, false)
     assert.equal(JSON.stringify(report).includes('oauth-secret'), false)
+  } finally { host.dispose() }
+})
+
+test('custom OpenAI-compatible gateways read RouterHub balance and never poll unknown relays as Sub2API', async () => {
+  const keys: Record<string, string> = { ROUTERHUB_API_KEY: 'sk-routerhub-test' }
+  const host = contextStub({
+    settings: { 'llm-pi-ai': { providers: {
+      routerhub: { baseURL: 'https://routerhub.si/v1', apiKeyEnv: 'ROUTERHUB_API_KEY' },
+      'plain-relay': { baseURL: 'https://plain-relay.example/v1', apiKeyEnv: 'PLAIN_RELAY_KEY' },
+    } } },
+  })
+  const get = host.ctx.get.bind(host.ctx)
+  host.ctx.get = name => name === 'llm' ? { listProviders: () => [{ id: 'routerhub' }, { id: 'plain-relay' }] }
+    : name === 'credentials' ? {
+        resolve: async (ref: string) => ref === 'ROUTERHUB_API_KEY' ? { value: 'sk-routerhub-test', source: 'store' } : undefined,
+        describe: async (ref: string) => ({ configured: ref === 'ROUTERHUB_API_KEY', writable: true }),
+      } : get(name)
+  const urls: string[] = []
+  const service = createUsageState(host.ctx, deps(host, { fetch: async url => {
+    urls.push(url)
+    return { ok: true, status: 200, json: async () => ({ currency: 'USD', available_cents: 427 }) }
+  } }))
+  try {
+    const state = await service.getState(true)
+    assert.deepEqual(urls, ['https://routerhub.si/v1/balance'])
+    assert.deepEqual(state.snapshots['routerhub:api']?.balances, [{ amount: 4.27, currency: 'USD' }])
+    assert.equal(state.snapshots['sub2api:api'], undefined)
+    assert.deepEqual(state.endpointHints, {
+      routerhub: 'https://routerhub.si',
+      'plain-relay': 'https://plain-relay.example',
+    })
+    const report = await service.describeCredentials()
+    assert.deepEqual(Object.keys(report.credentials), ['routerhub:api'])
+    assert.equal(JSON.stringify({ state, report }).includes('sk-routerhub-test'), false)
   } finally { host.dispose() }
 })

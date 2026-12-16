@@ -318,7 +318,7 @@ test('an OpenAI endpoint override can be cleared in API mode to restore the gate
   const { renderer, form, writes } = await page(context, {
     catalog: sources,
     groups: [{ id: 'relay', name: 'Relay', models: [{ id: 'm', name: 'Model' }] }],
-    value: { providers: { relay: { mode: 'api', baseUrl: 'https://api.openai.com' } } },
+    value: { providers: { relay: { mode: 'api', sourceId: 'sub2api', baseUrl: 'https://api.openai.com' } } },
     endpointHints: { relay: 'https://gateway.example' },
     report: { credentials: {} },
   })

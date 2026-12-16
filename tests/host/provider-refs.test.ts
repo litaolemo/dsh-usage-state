@@ -28,7 +28,9 @@ test('the native DeepSeek namespace contributes only to its own provider', () =>
 })
 
 test('pi-ai discovery reads only the owner profile and never aggregates by source', () => {
-  assert.deepEqual(providerCredentialRefs({ provider: 'orcarouter', sourceId: 'sub2api', piAiSettings: PI_AI }), ['ORCAROUTER_API_KEY'])
+  const gatewayConfig = normalizeConfig({ providers: { orcarouter: { sourceId: 'sub2api' } } })
+  assert.deepEqual(providerCredentialRefs({ provider: 'orcarouter', sourceId: 'sub2api', piAiSettings: PI_AI, config: gatewayConfig }), ['ORCAROUTER_API_KEY'])
+  assert.deepEqual(providerCredentialRefs({ provider: 'orcarouter', sourceId: 'sub2api', piAiSettings: PI_AI }), [])
   assert.deepEqual(providerCredentialRefs({ provider: 'glm-coding', sourceId: 'zai', piAiSettings: PI_AI }), ['GLM_KEY'])
   assert.deepEqual(providerCredentialRefs({ provider: 'kimi-code', sourceId: 'kimi', piAiSettings: PI_AI }), ['KIMI_KEY'])
   assert.deepEqual(providerCredentialRefs({ sourceId: 'sub2api', piAiSettings: PI_AI }), [])
@@ -83,8 +85,9 @@ test('hidden, unsupported and account-mode providers do not contribute API crede
 })
 
 test('changing a provider origin cannot silently reuse its declared credential', () => {
-  assert.deepEqual(providerCredentialRefs({ provider: 'orcarouter', sourceId: 'sub2api', baseUrl: 'https://different.example', piAiSettings: PI_AI }), [])
-  assert.deepEqual(providerCredentialRefs({ provider: 'orcarouter', sourceId: 'sub2api', baseUrl: 'https://api.orcarouter.ai', piAiSettings: PI_AI }), ['ORCAROUTER_API_KEY'])
+  const config = normalizeConfig({ providers: { orcarouter: { sourceId: 'sub2api' } } })
+  assert.deepEqual(providerCredentialRefs({ provider: 'orcarouter', sourceId: 'sub2api', baseUrl: 'https://different.example', piAiSettings: PI_AI, config }), [])
+  assert.deepEqual(providerCredentialRefs({ provider: 'orcarouter', sourceId: 'sub2api', baseUrl: 'https://api.orcarouter.ai', piAiSettings: PI_AI, config }), ['ORCAROUTER_API_KEY'])
 })
 
 test('providerEndpointHints reports each configured endpoint, trimmed', () => {

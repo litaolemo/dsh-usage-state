@@ -26,6 +26,15 @@ test('toSourceCatalog turns adapters into plain JSON the browser can consume', (
 
   assert.equal(sub2api?.requiresBaseUrl, true)
   assert.deepEqual(sub2api?.defaultBaseUrl, {})
+
+  assert.deepEqual(catalog.find(entry => entry.id === 'routerhub'), {
+    id: 'routerhub',
+    displayName: 'RouterHub',
+    modes: ['api'],
+    requiresBaseUrl: false,
+    defaultBaseUrl: { api: 'https://routerhub.si' },
+    credentialRefs: { api: ['ROUTERHUB_API_KEY'] },
+  })
 })
 
 test('the settings-page catalog lists OpenCode Zen Go as a coding-plan source', () => {
