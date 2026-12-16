@@ -6,9 +6,23 @@
 
 ## [Unreleased]
 
+### Added
+
+- 新增 MiniMax 数据源：沿用官方 CLI 的密钥分流，`sk-api-` 按量密钥读取 `/account/query_balance` 钱包余额（国内 CNY、国际 USD，保留零与欠费），订阅密钥读取 `/backend/account/token_plan/remains_percent`（兼容旧 `/v1/token_plan/remains`）的 5h／7d 已用百分比与重置时间；无限制窗口（`status: 3`）不展示，未固定端点时可回退同区域旧路径及另一官方区域。
+- 自动发现 DSH 0.3 `llm-pi-ai` 的托管登录记录 `llm-pi-ai/<provider>`（交互式 API Key 与未过期的 OAuth grant，如 Kimi Code 订阅登录）；仅用于官方厂商 origin，过期 grant 不用于读取、不自行刷新，只读状态在设置页可见。
+
+### Fixed
+
+- 兼容 DSH `0.3.0-rc.2`：放宽 `engines.dsh` 与 `@deepseek-ai/dsh-settings` peer；模型目录改用 `remote.models.catalog()`（保留旧宿主 `remote.session.modelCatalog()` 回退）；Client 构建与测试升级到 React 19.3。
+- 补齐 pi-ai 内建路由目录端点（来自 `llm.listConfigurableProviders()` 及 pi-ai 1.9 基线）：DSH 设置页只写 `apiKeyEnv` 而未写 `baseURL` 时，`moonshotai` 不再误用国内余额地址，`minimax` / `minimax-cn` 不再落入未知来源；凭据发现同时识别 DSH 设置页派生的 `<ROUTE>_API_KEY` 与 pi-ai 原生环境变量。
+- Moonshot 国际站（`api.moonshot.ai`）与 MiniMax 国际站（`api.minimax.io`）在响应未显式携带币种时按 USD 解析（含国内主站鉴权失败后镜像回退成功的路径），不再硬编码为 CNY；Kimi／Moonshot 在未固定端点且非自定义 origin 时支持国内／国际官方镜像回退。
+- 已显式声明 `apiKeyEnv`（或插件内 `apiKeyRef`）但缺值时，与 pi-ai 语义一致地报未配置，不再回退到同路由的托管登录记录。
+- 设置页凭据面板仅校验用户手填的凭据名覆盖，不再把宿主只读登录记录 `llm-pi-ai/<provider>` 误报为非法凭据名。
+
 ### Engineering
 
 - 对齐共享插件工程基座 `v0.2.0-rc.1`（`5380365eedf23e199ce7e8d0cb96b183b8660a80`）：升级 `mise.toml` 接入 `setup` / `check`（含 `check:shell`）/ `verify:host` 串行 DAG，补齐 EGM L1 文档（`docs/README.md`、`docs/workflow.md`、`src/README.md`）与根 `.rgignore` 历史降噪，并由基座 `locked-run.mjs` 替代本地 `verify-engineering.mjs` 脚手架。
+- 将 DSH `0.3.0-rc.2` 纳入精确兼容候选；开发依赖对齐 `@deepseek-ai/cordis` 4.2、`@deepseek-ai/schemastery` 3.20 与 React 19 类型。
 
 ## [0.4.17] - 2026-11-17
 

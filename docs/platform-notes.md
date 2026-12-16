@@ -1,6 +1,6 @@
 # 平台契约与兼容边界
 
-当前支持范围以 [engines及peer](../package.json) 为准。默认测试依赖锁定0.2.0基线，CI读取 [精确回归候选](../.github/dsh-compatibility.json) 并使用对应真实Typert loader/registry；这证明协议契约，不等于每次改动都重新做完整宿主安装。0.4.7/0.4.8的隔离安装与浏览器证据见 [历史兼容性记录](archive/platform-compatibility-2026-10-17.md#dsh-021-compatibility)。
+当前支持范围以 [engines及peer](../package.json) 为准。开发测试依赖对齐 DSH 0.3.0-rc.2（`@deepseek-ai/cordis` 4.2、`@deepseek-ai/schemastery` 3.20、React 19.3），并保留 0.2 线的兼容回退；CI读取 [精确回归候选](../.github/dsh-compatibility.json) 并使用对应真实Typert loader/registry。这证明协议契约，不等于每次改动都重新做完整宿主安装。DSH 0.3.0-rc.2 的适配与验收见 [0.3.0-rc.2 记录](compatibility/0.3.0-rc.2.md)；0.4.7/0.4.8的隔离安装与浏览器证据见 [历史兼容性记录](archive/platform-compatibility-2026-10-17.md#dsh-021-compatibility)。
 
 ## RPC与浏览器装配
 
@@ -8,6 +8,8 @@
 - `typertRemote.service`是服务对象，serviceKey为注册名，namespace与线上命名空间一致；否则gateway拒绝绑定。
 - 0.2客户端非src-json codec需要 `create()` 工厂；可选force参数仍显式传值或undefined并声明acceptsUndefined。
 - 自己贡献的remote命名空间通过 `ctx.get` 读取，挂载失败展示错误。Client运行时只使用模块表公开的共享依赖，不导入Harness Client包；服务声明使用类型导入，按钮、输入框、开关及Tooltip由插件实现并复用宿主主题token。
+- DSH 0.2.3-alpha.3 起模型目录迁至 `remote.models.catalog()`；Client 通过 `ctx.get` 优先读取该命名空间，未提供时回退到 `remote.session.modelCatalog()`，避免对单一宿主代际硬 `inject`。
+- DSH 0.2.3-alpha.2 起 Web/Desktop 客户端运行 React 19，Client 产物保持 `react` / `react-dom` external，由外壳模块表提供。
 
 从0.4.11起，插件导出 `./locale/en.json` 与 `./locale/zh.json`，以官方 `meta.title` / `meta.description` 提供中英文显示名和说明，技术包名与设置标识不变。0.4.15 另通过 `./icon` 导出原创SVG，纳入发布白名单，metadata及实际tarball检查覆盖导出、文件、格式包络与256 KiB上限。旧宿主若未实现展示元数据能力，可以回退显示包名；自动兼容性检查允许此回退，双语展示的专门复验另行强制断言本地化元数据。
 
@@ -16,6 +18,8 @@
 ## 凭据服务
 
 每次resolve/describe获取当前 `credentials` 服务；启动顺序或重载不能永久缓存“无服务”。宿主回答优先：历史0.2.0偏环境，0.2.1 Web/Desktop偏已保存凭据。插件仅在宿主无结果时保留env→file的直接回退，并标记direct来源。写权限由宿主描述决定。
+
+对 pi-ai 路由，Host 另通过 `llm.listConfigurableProviders()` 读取内建目录端点与原生凭据环境变量，并可经 `credentials.readRecord('llm-pi-ai/<provider>')` 只读访问该路由的托管 API Key／OAuth 登录；仅限官方厂商 origin，秘密与 refresh token 不离开 Host。
 
 OpenAI Admin 模式仅使用 provider 手动填写的 `adminKeyRef`，不发现默认 Admin 名称，不继承普通 `apiKeyRef`、source 默认或推理服务环境引用。resolve/describe 均只处理这个显式名称；宿主无结果时的直接回退也仅限同一显式名称。只有精确 `writable === true` 才允许写入。
 
