@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { act, createElement as h } from 'react'
 import { create, type ReactTestRenderer } from 'react-test-renderer'
 
-import { Button, Switch, Tooltip } from '../../src/client/controls.tsx'
+import { Button, Switch, Tooltip, tooltipPortalTarget } from '../../src/client/controls.tsx'
 
 function tooltipPage(context: { after(callback: () => void): unknown }, side: 'top' | 'bottom' = 'top') {
   const listeners = new Map<string, (event: { key?: string }) => void>()
@@ -110,4 +110,14 @@ test('unmounting an open tooltip removes every owned listener', context => {
   assert.deepEqual([...listeners.keys()].sort(), ['keydown', 'resize', 'scroll'])
   act(() => renderer.unmount())
   assert.equal(listeners.size, 0)
+})
+
+test('tooltip portals to a real owner-document body and keeps its closed SSR fallback', () => {
+  const body = { nodeType: 1 }
+  const anchor = { ownerDocument: { body } } as unknown as HTMLElement
+  assert.equal(tooltipPortalTarget(null), null)
+  assert.equal(tooltipPortalTarget(anchor), body)
+  assert.equal(tooltipPortalTarget({ ownerDocument: { body: undefined } } as unknown as HTMLElement), null)
+  assert.equal(tooltipPortalTarget({ ownerDocument: { body: {} } } as unknown as HTMLElement), null)
+  assert.equal(tooltipPortalTarget(anchor, false), null)
 })
