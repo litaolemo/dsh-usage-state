@@ -14,6 +14,7 @@
 
 ### Fixed
 
+- 修复鼠标悬浮在状态行余额/额度上时整个界面闪烁：提示气泡打开时通过 `react-dom` portal 挂到 `ownerDocument.body`，避免 `composerSeat` 的 `will-change: transform` 把 `position: fixed` 工具提示的包含块变成输入区、错位并撑出滚动条；气泡增加 `pointer-events: none` 防止悬浮事件来回触发，关闭时清理位置以便下次重新测量。关闭状态仍保留内联隐藏节点以兼容 SSR。
 - 修复未知自定义网关被一律误判为 Sub2API 的问题：不再对未识别的 OpenAI 兼容中转站自动轮询 `/v1/usage`（避免长期显示 `Sub2API · 获取失败 HTTP 404`）。未知网关现在显示未配置，可在供应商高级设置中显式选择 Sub2API 或其他数据源；已知 Sub2API 域名（`sub2api.org`、`pincc.ai`）和路由名仍自动识别。
 - 兼容 DSH `0.3.0-rc.2`：放宽 `engines.dsh` 与 `@deepseek-ai/dsh-settings` peer；模型目录改用 `remote.models.catalog()`（保留旧宿主 `remote.session.modelCatalog()` 回退）；Client 构建与测试升级到 React 19.3。
 - 补齐 pi-ai 内建路由目录端点（来自 `llm.listConfigurableProviders()` 及 pi-ai 1.9 基线）：DSH 设置页只写 `apiKeyEnv` 而未写 `baseURL` 时，`moonshotai` 不再误用国内余额地址，`minimax` / `minimax-cn` 不再落入未知来源；凭据发现同时识别 DSH 设置页派生的 `<ROUTE>_API_KEY` 与 pi-ai 原生环境变量。

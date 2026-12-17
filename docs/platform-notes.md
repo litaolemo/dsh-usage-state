@@ -41,6 +41,8 @@ Config 由 loader 提供 volatile 根；ConfigForm 写入的 Promise<boolean> �
 
 状态行唯一槽位仍为 `conversation.input.dock`，不是原生统计共排的 composer.dock。注册位置见 [slots](../src/client/slots.ts)，平台升级需复核公开槽位及实际布局。
 
+状态行的 tooltip 在浏览器中打开时通过 `react-dom` portal 渲染到 `ownerDocument.body`（`pointer-events: none`、`position: fixed`），关闭时仍保留内联隐藏节点以兼容 SSR 与测试。原因是 DSH 的 `.composerSeat` 使用 `will-change: transform` 和 sticky 定位，会成为 `position: fixed` 后代的包含块；留在输入区子树内会导致气泡相对输入区而非视口定位，悬停时错位并撑出滚动条/闪烁。平台自己的 `Tooltip` 也使用 `portal: true` 以避免同类问题。
+
 patch及Host代码在启动时读取。client-hmr只在活跃传输与实际产物重建时生效；watch覆盖Host和client不代表Host自动热替换。
 
 ## 重新核验
